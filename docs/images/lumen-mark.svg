@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 104" fill="none">
+  <title>Lumen</title>
+  <desc>An orange sun representing the light of a display.</desc>
+  <g stroke="#f6b26b" stroke-width="7" stroke-linecap="round">
+    <circle cx="64" cy="52" r="18"/>
+    <path d="M64 8v10M64 86v10M20 52h10M98 52h10M33 21l7 7M88 76l7 7M33 83l7-7M88 28l7-7"/>
+  </g>
+</svg>

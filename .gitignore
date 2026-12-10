@@ -1,0 +1,9 @@
+*.exe
+uploads
+bin
+*.db
+*.log
+*.logs
+.env
+test/dist/
+/_site/

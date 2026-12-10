@@ -1,0 +1,43 @@
+package kiosk
+
+import (
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+
+	"github.com/Miklakapi/lumen/internal/systemd"
+)
+
+// Remove deletes everything Lumen created for the user. The backup made by migrate stays.
+func Remove() (removed []string, err error) {
+	p, err := userPaths()
+	if err != nil {
+		return nil, err
+	}
+
+	if exists(p.unit(targetUnit)) {
+		// Services follow the target, because they are PartOf it.
+		if _, err := systemd.Run("stop", targetUnit); err != nil {
+			return nil, err
+		}
+	}
+
+	for _, path := range append(p.managedFiles(), p.maintenance) {
+		err := os.Remove(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return removed, err
+		}
+		removed = append(removed, path)
+	}
+
+	// Fails when the backup is there, then the directory stays.
+	_ = os.Remove(filepath.Dir(p.maintenance))
+
+	_, err = systemd.Run("daemon-reload")
+
+	return removed, err
+}

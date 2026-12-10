@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 230" fill="none">
+  <title>Lumen — Light up your panel.</title>
+  <desc>An orange sun above the Lumen name and tagline.</desc>
+  <g transform="translate(156 8)" stroke="#f6b26b" stroke-width="7" stroke-linecap="round">
+    <circle cx="64" cy="52" r="18"/>
+    <path d="M64 8v10M64 86v10M20 52h10M98 52h10M33 21l7 7M88 76l7 7M33 83l7-7M88 28l7-7"/>
+  </g>
+  <g fill="#f6b26b" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <text x="220" y="160" font-size="36" font-weight="600">Lumen</text>
+    <text x="220" y="202" font-size="23">Light up your panel.</text>
+  </g>
+</svg>

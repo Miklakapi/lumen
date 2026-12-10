@@ -1,0 +1,17 @@
+# Lumen configuration. Remove a section or option to turn the feature off.
+
+editor: nano            # used by "lumen edit", e.g. vim
+
+kiosk:
+  url: http://homeassistant.local:8123
+
+display:
+  brightness: 50        # 0-100
+  # rotation: 270       # normal, 90, 180, 270; unset keeps the system setting
+
+idle:                   # dim the screen when nobody touches it
+  timeout: 90s
+  brightness: 0
+
+reboot:                 # reboot the system every day
+  time: "00:00"

@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+  echo 'Files in the home directory stay. Run "lumen remove" as the panel user to delete them.'
+fi
