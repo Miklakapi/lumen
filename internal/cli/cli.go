@@ -34,7 +34,6 @@ System:
   logs                    Show logs
   edit                    Edit the configuration (needs sudo)
   validate                Check the configuration file
-  migrate                 Move the old manual setup aside
   remove                  Remove what apply created, before uninstalling
 
 Flags:
@@ -45,7 +44,7 @@ Flags:
 var commands = map[string]struct{ min, max int }{
 	"apply": {}, "status": {}, "start": {}, "stop": {}, "restart": {},
 	"maintenance": {1, 1}, "screen": {1, 1}, "brightness": {0, 1},
-	"doctor": {}, "logs": {}, "edit": {}, "validate": {}, "migrate": {}, "remove": {},
+	"doctor": {}, "logs": {}, "edit": {}, "validate": {}, "remove": {},
 	"session-start": {}, "dim": {}, "restore": {},
 }
 

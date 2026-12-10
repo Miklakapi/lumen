@@ -5,5 +5,5 @@ _arguments \
     '--json[Print status as JSON]' \
     '(--follow -f)'{--follow,-f}'[Keep showing new logs]' \
     '(- *)'{--version,-v}'[Show version and exit]' \
-    '1:command:(apply status start stop restart maintenance screen brightness doctor logs edit validate migrate remove)' \
+    '1:command:(apply status start stop restart maintenance screen brightness doctor logs edit validate remove)' \
     '2:value:(on off)'

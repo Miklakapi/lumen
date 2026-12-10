@@ -35,7 +35,6 @@ Run commands as the panel user, without `sudo`. Only `edit` needs `sudo`.
 | `logs` | Show the last 100 log lines, `-f` keeps following |
 | `edit` | Open the configuration in the chosen `editor` and check it |
 | `validate` | Check the configuration file |
-| `migrate` | Move the old manual setup aside |
 | `remove` | Delete the files that `apply` created |
 
 `session-start`, `dim` and `restore` are used by the generated files.

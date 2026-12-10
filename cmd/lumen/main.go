@@ -64,8 +64,6 @@ func run(flags cli.CLI) error {
 		return logs(flags.Follow)
 	case "edit":
 		return edit(flags.ConfigPath)
-	case "migrate":
-		return migrate()
 	case "remove":
 		return remove()
 	}
@@ -240,25 +238,6 @@ func edit(configPath string) error {
 	}
 
 	fmt.Println("configuration is valid, run: lumen apply")
-	return nil
-}
-
-func migrate() error {
-	moved, backup, err := kiosk.Migrate()
-	for _, path := range moved {
-		fmt.Println("moved:", path)
-	}
-	if err != nil {
-		return err
-	}
-
-	if len(moved) == 0 {
-		fmt.Println("nothing to migrate")
-		return nil
-	}
-
-	fmt.Println("backup:", backup)
-	fmt.Println("reboot to close the old processes, then run: lumen apply")
 	return nil
 }
 

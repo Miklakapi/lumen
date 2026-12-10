@@ -82,8 +82,6 @@ type paths struct {
 	units       string
 	autostart   string
 	maintenance string
-	home        string
-	config      string
 }
 
 func userPaths() (paths, error) {
@@ -100,8 +98,6 @@ func userPaths() (paths, error) {
 		units:       filepath.Join(config, "systemd", "user"),
 		autostart:   filepath.Join(config, "autostart"),
 		maintenance: filepath.Join(home, ".local", "state", "lumen", "maintenance"),
-		home:        home,
-		config:      config,
 	}, nil
 }
 

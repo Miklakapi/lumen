@@ -5,7 +5,6 @@ import (
 	"errors"
 	"os"
 	"os/exec"
-	"strings"
 
 	"github.com/Miklakapi/lumen/internal/config"
 	"github.com/Miklakapi/lumen/internal/display"
@@ -56,12 +55,6 @@ func Doctor(configPath string) []Check {
 		add("home directory", err)
 		return checks
 	}
-
-	err = nil
-	if old := conflicts(cfg, p); len(old) > 0 {
-		err = errors.New(strings.Join(old, ", ") + ", run: lumen migrate")
-	}
-	add("no old setup", err)
 
 	add("system matches configuration", checkFiles(cfg, configPath, p))
 

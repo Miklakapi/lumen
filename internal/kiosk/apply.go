@@ -3,11 +3,9 @@ package kiosk
 import (
 	"bytes"
 	"errors"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/Miklakapi/lumen/internal/config"
 	"github.com/Miklakapi/lumen/internal/display"
@@ -36,10 +34,6 @@ func Apply(cfg config.Config, configPath string) (Result, error) {
 		return result, err
 	}
 	result.Maintenance = exists(p.maintenance)
-
-	if old := conflicts(cfg, p); len(old) > 0 {
-		return result, fmt.Errorf("kiosk: the old setup is still there (%s), run: lumen migrate", strings.Join(old, ", "))
-	}
 
 	files, err := desiredFiles(cfg, configPath, p)
 	if err != nil {

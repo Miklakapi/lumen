@@ -9,7 +9,7 @@ import (
 	"github.com/Miklakapi/lumen/internal/systemd"
 )
 
-// Remove deletes everything Lumen created for the user. The backup made by migrate stays.
+// Remove deletes everything Lumen created for the user.
 func Remove() (removed []string, err error) {
 	p, err := userPaths()
 	if err != nil {
@@ -34,7 +34,7 @@ func Remove() (removed []string, err error) {
 		removed = append(removed, path)
 	}
 
-	// Fails when the backup is there, then the directory stays.
+	// The directory is only removed when empty.
 	_ = os.Remove(filepath.Dir(p.maintenance))
 
 	_, err = systemd.Run("daemon-reload")

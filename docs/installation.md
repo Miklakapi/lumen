@@ -34,26 +34,6 @@ lumen apply
 
 Log in to your page in Firefox once. Lumen uses the default Firefox profile.
 
-## Moving from a manual setup
-
-If the panel was set up by hand, `lumen doctor` reports the old files.
-
-```bash
-lumen migrate
-sudo reboot          # closes the old Firefox and swayidle
-lumen apply
-```
-
-`migrate` moves these files to `~/.local/state/lumen/old-setup`:
-
-- `~/.config/autostart/firefox-kiosk.desktop`
-- `~/.config/autostart/screen-idle.desktop`
-- `~/.config/systemd/user/restart-firefox-kiosk.timer` and `.service`
-- `~/.screen-idle.sh`, `~/.reboot-system.sh`
-
-A `sudoers` rule added for the old reboot script is not removed.
-Delete it with `sudo visudo`.
-
 ## Uninstall
 
 ```bash

@@ -16,7 +16,7 @@ _lumen()
     esac
 
     COMPREPLY=( $(compgen -W 'apply status start stop restart maintenance screen
-        brightness doctor logs edit validate migrate remove
+        brightness doctor logs edit validate remove
         --config --json --follow --version --help' -- "$cur") )
 }
 
