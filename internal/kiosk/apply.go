@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 
 	"github.com/Miklakapi/lumen/internal/config"
@@ -42,6 +43,10 @@ func Apply(cfg config.Config, configPath string) (Result, error) {
 
 	changed := map[string]bool{}
 	for _, path := range p.managedFiles() {
+		if files[path] == "" && foreign(path) {
+			continue
+		}
+
 		// A service has to be stopped before its file disappears.
 		name := filepath.Base(path)
 		if files[path] == "" && exists(path) && filepath.Dir(path) == p.units {
@@ -117,6 +122,11 @@ func SessionStart(cfg config.Config) error {
 }
 
 func applyDisplay(cfg config.Config) error {
+	if cfg.Display.HideKeyboard {
+		// Closes a running one. It fails when there is none, which is fine.
+		_ = exec.Command("pkill", "-x", "squeekboard").Run()
+	}
+
 	if cfg.Display.Resolution != "" || cfg.Display.Rotation != "" {
 		if err := display.SetOutput(cfg.Display.Resolution, cfg.Display.Rotation); err != nil {
 			return err

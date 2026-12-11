@@ -19,6 +19,8 @@ type DisplayConfig struct {
 	Brightness *int   `yaml:"brightness"` // Pointer, because 0 is a valid value.
 	Rotation   string `yaml:"rotation"`
 	Resolution string `yaml:"resolution"`
+
+	HideKeyboard bool `yaml:"hide_keyboard"` // On-screen keyboard.
 }
 
 type IdleConfig struct {

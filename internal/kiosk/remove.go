@@ -24,6 +24,10 @@ func Remove() (removed []string, err error) {
 	}
 
 	for _, path := range append(p.managedFiles(), p.maintenance) {
+		if path != p.maintenance && foreign(path) {
+			continue
+		}
+
 		err := os.Remove(path)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue

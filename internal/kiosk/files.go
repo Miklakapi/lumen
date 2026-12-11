@@ -78,6 +78,14 @@ Name=Lumen
 Exec="%s" --config "%s" session-start
 `
 
+// An entry of the user replaces the system one with the same name, so this turns
+// the on-screen keyboard of Raspberry Pi OS off without root.
+const keyboardFile = header + `[Desktop Entry]
+Type=Application
+Name=Squeekboard
+Hidden=true
+`
+
 type paths struct {
 	units       string
 	autostart   string
@@ -109,6 +117,16 @@ func (p paths) desktopEntry() string {
 	return filepath.Join(p.autostart, "lumen.desktop")
 }
 
+func (p paths) keyboardEntry() string {
+	return filepath.Join(p.autostart, "squeekboard.desktop")
+}
+
+// foreign reports a file that exists and was not written by Lumen. Such a file is never removed.
+func foreign(path string) bool {
+	content, err := os.ReadFile(path)
+	return err == nil && !strings.HasPrefix(string(content), header)
+}
+
 // managedFiles lists every file that lumen apply can write.
 func (p paths) managedFiles() []string {
 	return []string{
@@ -118,6 +136,7 @@ func (p paths) managedFiles() []string {
 		p.unit(rebootTimerUnit),
 		p.unit(rebootServiceUnit),
 		p.desktopEntry(),
+		p.keyboardEntry(),
 	}
 }
 
@@ -138,6 +157,10 @@ func desiredFiles(cfg config.Config, configPath string, p paths) (map[string]str
 		p.desktopEntry(): fmt.Sprintf(autostartFile, binary, configPath),
 	}
 	var wanted []string
+
+	if cfg.Display.HideKeyboard {
+		files[p.keyboardEntry()] = keyboardFile
+	}
 
 	if cfg.Kiosk != nil {
 		firefox, err := findFirefox()

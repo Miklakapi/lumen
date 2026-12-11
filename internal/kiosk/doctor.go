@@ -109,6 +109,10 @@ func checkFiles(cfg config.Config, configPath string, p paths) error {
 	}
 
 	for _, path := range p.managedFiles() {
+		if files[path] == "" && foreign(path) {
+			continue
+		}
+
 		current, err := os.ReadFile(path)
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err

@@ -1,9 +1,45 @@
 package kiosk
 
 import (
+	"os"
 	"os/exec"
+	"path/filepath"
 	"testing"
+
+	"github.com/Miklakapi/lumen/internal/config"
 )
+
+func TestHideKeyboard(t *testing.T) {
+	p := paths{autostart: t.TempDir()}
+
+	for _, hide := range []bool{true, false} {
+		cfg := config.Config{Display: config.DisplayConfig{HideKeyboard: hide}}
+		files, err := desiredFiles(cfg, "/etc/lumen.yaml", p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := files[p.keyboardEntry()] != ""; got != hide {
+			t.Errorf("hide_keyboard %v: entry wanted = %v", hide, got)
+		}
+	}
+}
+
+// A file the user made by hand must survive apply and remove.
+func TestForeign(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "squeekboard.desktop")
+	if foreign(path) {
+		t.Error("a missing file is not foreign")
+	}
+
+	for content, want := range map[string]bool{keyboardFile: false, "[Desktop Entry]\n": true} {
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if foreign(path) != want {
+			t.Errorf("foreign(%q) = %v", content, !want)
+		}
+	}
+}
 
 // A mistake here does not fail loudly, the service just gets a different value.
 func TestUnitArgument(t *testing.T) {

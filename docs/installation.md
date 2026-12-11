@@ -32,7 +32,7 @@ lumen doctor
 lumen apply
 ```
 
-Log in to your page in Firefox once. Lumen uses the default Firefox profile.
+Log in to your page in Firefox once. Lumen uses the default Firefox profile. Without a physical keyboard, keep `hide_keyboard: false` until you have logged in.
 
 ## Uninstall
 

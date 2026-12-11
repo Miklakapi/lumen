@@ -40,6 +40,7 @@ lumen apply         # start the panel
 - Screen dimming after inactivity, wake up on touch
 - Backlight brightness and screen on/off
 - Screen resolution and rotation
+- On-screen keyboard can be turned off
 - Maintenance mode, which survives a reboot
 - Nightly reboot
 - Check that the browser is really on the screen

@@ -1,9 +1,15 @@
 #compdef lumen
 
-_arguments \
+local curcontext="$curcontext" state line
+
+_arguments -C \
     '(--config -c)'{--config,-c}'=[Path to YAML configuration]:configuration file:_files' \
     '--json[Print status as JSON]' \
     '(--follow -f)'{--follow,-f}'[Keep showing new logs]' \
     '(- *)'{--version,-v}'[Show version and exit]' \
     '1:command:(apply status start stop restart maintenance screen brightness doctor logs edit validate remove)' \
-    '2:value:(on off)'
+    '2:value:->value'
+
+if [[ $state == value && $line[1] == (maintenance|screen) ]]; then
+    compadd on off
+fi

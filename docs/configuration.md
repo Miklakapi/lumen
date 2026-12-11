@@ -16,6 +16,7 @@ display:
   brightness: 50
   rotation: 270
   # resolution: 1920x1080
+  hide_keyboard: true
 
 idle:
   timeout: 90s
@@ -42,6 +43,7 @@ Program opened by `lumen edit`, default `nano`. It has to be installed.
 | `brightness` | `0`-`100`. Set at login and by `apply`. |
 | `rotation` | `normal`, `90`, `180` or `270`. Leave unset when the desktop already rotates the screen. |
 | `resolution` | e.g. `1920x1080` or `1920x1080@60`. The screen must support it, `wlr-randr` lists the modes. Leave unset to keep the system setting. |
+| `hide_keyboard` | `true` turns the on-screen keyboard of Raspberry Pi OS off. After setting it back to `false` it returns at the next login. |
 
 ## idle
 
