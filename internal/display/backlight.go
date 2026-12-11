@@ -76,6 +76,12 @@ func (b Backlight) Dim(percent int) error {
 	return b.write(b.raw(percent))
 }
 
+// Dimmed reports whether Dim has lowered the brightness and Restore has not brought it back.
+func Dimmed() bool {
+	_, err := os.Stat(savedPath())
+	return err == nil
+}
+
 // Restore brings back the brightness from before Dim.
 func (b Backlight) Restore() error {
 	value, err := readNumber(savedPath())

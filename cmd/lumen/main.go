@@ -18,7 +18,7 @@ import (
 	"github.com/Miklakapi/lumen/internal/version"
 )
 
-// Exit codes are used by Vigil, keep them stable.
+// Exit codes are used by scripts and monitoring, keep them stable.
 const (
 	exitError     = 1
 	exitUsage     = 2
@@ -37,9 +37,9 @@ func main() {
 		return
 	}
 
-	if err := run(flags); err != nil {
-		logFailure(flags, err)
+	setupLogging(flags)
 
+	if err := run(flags); err != nil {
 		switch {
 		case errors.Is(err, kiosk.ErrUnhealthy):
 			printErrorAndExit(err, exitUnhealthy)
@@ -88,6 +88,8 @@ func run(flags cli.CLI) error {
 		return kiosk.Maintenance(flags.Args[0] == "on", cfg, flags.ConfigPath)
 	case "session-start":
 		return kiosk.SessionStart(cfg)
+	case "guard":
+		return kiosk.Guard(cfg)
 	case "dim":
 		if cfg.Idle == nil {
 			return nil
@@ -222,7 +224,7 @@ func doctor(configPath string) error {
 // as a member of the adm or systemd-journal group.
 func logs(follow bool) error {
 	args := []string{"--no-pager", "--lines", "100"}
-	for _, unit := range []string{"lumen-kiosk.service", "lumen-kiosk-restart.service", "lumen-idle.service", "lumen-reboot.service"} {
+	for _, unit := range []string{"lumen-kiosk.service", "lumen-kiosk-restart.service", "lumen-guard.service", "lumen-idle.service", "lumen-reboot.service"} {
 		args = append(args, "--user-unit", unit)
 	}
 	if follow {
@@ -267,16 +269,17 @@ func yesNo(value bool) string {
 	return "no"
 }
 
-// logFailure sends the error to Loki, unless a person ran the command in a terminal.
+// Logs go to the journal, and to Loki unless a person ran the command in a terminal.
 // The services and timers that apply creates are not run in one.
-func logFailure(flags cli.CLI, err error) {
-	log := config.Log(flags.ConfigPath)
-	if log == nil || log.Loki == nil || inTerminal() {
-		return
+func setupLogging(flags cli.CLI) {
+	handlers := []slog.Handler{slog.NewTextHandler(os.Stderr, nil)}
+
+	if log := config.Log(flags.ConfigPath); log != nil && log.Loki != nil && !inTerminal() {
+		host, _ := os.Hostname()
+		handlers = append(handlers, logsink.NewLoki(*log.Loki, log.Level, host))
 	}
 
-	host, _ := os.Hostname()
-	slog.New(logsink.NewLoki(*log.Loki, log.Level, host)).Error("command failed", "command", flags.Command, "error", err)
+	slog.SetDefault(slog.New(slog.NewMultiHandler(handlers...)).With("command", flags.Command))
 }
 
 func inTerminal() bool {
@@ -285,6 +288,10 @@ func inTerminal() bool {
 }
 
 func printErrorAndExit(err error, code int) {
-	fmt.Fprintln(os.Stderr, err)
+	if inTerminal() {
+		fmt.Fprintln(os.Stderr, err)
+	} else {
+		slog.Error("command failed", "error", err)
+	}
 	os.Exit(code)
 }

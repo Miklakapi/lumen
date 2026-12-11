@@ -88,6 +88,12 @@ func normalize(cfg *Config) {
 		cfg.Reboot.Time = strings.TrimSpace(cfg.Reboot.Time)
 	}
 
+	if g := cfg.Guard; g != nil {
+		g.For = orDefault(g.For, time.Hour)
+		g.Interval = orDefault(g.Interval, 5*time.Minute)
+		g.Cooldown = orDefault(g.Cooldown, 6*time.Hour)
+	}
+
 	if cfg.Log != nil {
 		cfg.Log.Level = strings.ToLower(strings.TrimSpace(cfg.Log.Level))
 		if cfg.Log.Level == "" {
@@ -101,6 +107,13 @@ func normalize(cfg *Config) {
 			}
 		}
 	}
+}
+
+func orDefault(value, fallback time.Duration) time.Duration {
+	if value == 0 {
+		return fallback
+	}
+	return value
 }
 
 func validate(cfg Config) error {
@@ -148,7 +161,30 @@ func validate(cfg Config) error {
 		}
 	}
 
+	if err := validateGuard(cfg); err != nil {
+		return err
+	}
+
 	return validateLog(cfg.Log)
+}
+
+func validateGuard(cfg Config) error {
+	g := cfg.Guard
+	if g == nil {
+		return nil
+	}
+
+	if cfg.Kiosk == nil {
+		return errors.New("config: guard needs the kiosk section")
+	}
+	if g.Limit <= 0 {
+		return errors.New("config: guard.limit is required (e.g. 1500MiB)")
+	}
+	if g.For < 0 || g.Interval < time.Second || g.Cooldown < 0 {
+		return errors.New("config: guard.for and guard.cooldown must not be negative, guard.interval must be at least 1s")
+	}
+
+	return nil
 }
 
 func validateLog(log *LogConfig) error {

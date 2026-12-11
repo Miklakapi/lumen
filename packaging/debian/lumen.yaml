@@ -19,6 +19,9 @@ idle:                   # dim the screen when nobody touches it
 reboot:                 # reboot the system every day
   time: "00:00"
 
+# guard:                # restart the browser when it uses too much memory
+#   limit: 1500MiB
+
 # log:                  # send errors to Grafana Loki, the journal keeps everything
 #   level: warn         # debug, info, warn, error
 #   loki:

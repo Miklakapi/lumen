@@ -4,7 +4,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/Miklakapi/lumen/internal/config"
 )
@@ -83,5 +85,48 @@ func TestShellArgument(t *testing.T) {
 		if err != nil || string(got) != value {
 			t.Errorf("%q became %q (%v)", value, got, err)
 		}
+	}
+}
+
+func TestGuardTimer(t *testing.T) {
+	p := paths{units: t.TempDir(), autostart: t.TempDir()}
+	if _, err := findFirefox(); err != nil {
+		t.Skip(err)
+	}
+
+	cfg := config.Config{
+		Kiosk: &config.KioskConfig{URL: "http://panel.local"},
+		Guard: &config.GuardConfig{Interval: 5 * time.Minute},
+	}
+	files, err := desiredFiles(cfg, "/etc/lumen.yaml", p)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if timer := files[p.unit(guardTimerUnit)]; !strings.Contains(timer, "OnUnitActiveSec=300s") {
+		t.Errorf("timer lacks the interval:\n%s", timer)
+	}
+}
+
+func TestGuardState(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state", "guard")
+
+	if state := readGuardState(path); !state.Exceeded.IsZero() || !state.Restarted.IsZero() {
+		t.Errorf("a missing file remembered %+v", state)
+	}
+
+	want := guardState{Exceeded: time.Now().Add(-time.Hour).Round(0)}
+	if err := writeGuardState(path, want); err != nil {
+		t.Fatal(err)
+	}
+	if got := readGuardState(path); !got.Exceeded.Equal(want.Exceeded) || !got.Restarted.IsZero() {
+		t.Errorf("read %+v, wrote %+v", got, want)
+	}
+
+	if err := os.WriteFile(path, []byte("not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if state := readGuardState(path); !state.Exceeded.IsZero() {
+		t.Errorf("a broken file remembered %+v", state)
 	}
 }

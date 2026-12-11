@@ -85,7 +85,7 @@ func Apply(cfg config.Config, configPath string) (Result, error) {
 		return result, err
 	}
 
-	for _, unit := range []string{idleUnit, rebootTimerUnit, restartTimerUnit, kioskUnit} {
+	for _, unit := range []string{idleUnit, rebootTimerUnit, restartTimerUnit, guardTimerUnit, kioskUnit} {
 		if files[p.unit(unit)] == "" {
 			continue
 		}

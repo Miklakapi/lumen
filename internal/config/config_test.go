@@ -21,7 +21,7 @@ func TestMissingSectionsAreOff(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Kiosk != nil || cfg.Idle != nil || cfg.Reboot != nil || cfg.Log != nil || cfg.Display.Brightness != nil {
+	if cfg.Kiosk != nil || cfg.Idle != nil || cfg.Reboot != nil || cfg.Log != nil || cfg.Guard != nil || cfg.Display.Brightness != nil {
 		t.Errorf("empty file turned something on: %+v", cfg)
 	}
 }
@@ -69,6 +69,12 @@ func TestValidation(t *testing.T) {
 		{"log:\n  loki: {}\n", false},
 		{"log:\n  loki:\n    url: https://loki.example\n    timeout: -1s\n", false},
 		{"log:\n  loki:\n    url: https://loki.example\n    basic_auth:\n      password: x\n", false},
+		{"kiosk:\n  url: https://example.org\nguard:\n  limit: 1500MiB\n", true},
+		{"kiosk:\n  url: https://example.org\nguard:\n  limit: 1.5GiB\n  for: 30m\n  interval: 1m\n  cooldown: 0s\n", true},
+		{"kiosk:\n  url: https://example.org\nguard:\n  limit: 1500Mi\n", false},
+		{"kiosk:\n  url: https://example.org\nguard: {}\n", false},
+		{"kiosk:\n  url: https://example.org\nguard:\n  limit: 1GiB\n  interval: -5m\n", false},
+		{"guard:\n  limit: 1GiB\n", false},
 		{"kiosk:\n  url: https://example.org\n  restart: \"03:00\"\nreboot:\n  time: \"00:00\"\n", false},
 	}
 
@@ -89,5 +95,17 @@ func TestLogSurvivesMistakesElsewhere(t *testing.T) {
 	log := Log(path)
 	if log == nil || log.Loki == nil || log.Level != "warn" || log.Loki.Timeout != 3*time.Second {
 		t.Errorf("Log() = %+v", log)
+	}
+}
+
+func TestGuardDefaults(t *testing.T) {
+	cfg, err := load(t, "kiosk:\n  url: https://example.org\nguard:\n  limit: 1GiB\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	g := cfg.Guard
+	if g.Limit != 1<<30 || g.For != time.Hour || g.Interval != 5*time.Minute || g.Cooldown != 6*time.Hour {
+		t.Errorf("guard = %+v", g)
 	}
 }

@@ -26,6 +26,9 @@ idle:
 reboot:
   time: "00:00"
 
+guard:
+  limit: 1500MiB
+
 log:
   level: warn
   loki:
@@ -71,7 +74,22 @@ A touch brings back the previous brightness.
 |---|---|
 | `time` | `HH:MM`. The system reboots every day at this time, except in maintenance mode. |
 
-Remove the section when something else, e.g. a supervisor, takes care of the panel.
+Remove the section to use `kiosk.restart` instead, or `guard` alone.
+
+## guard
+
+Restarts Firefox when it keeps too much memory for too long. Without `idle` it restarts right away, with `idle` it waits until the screen is dimmed, so nobody sees it. It does nothing in maintenance mode.
+
+| Option | Description |
+|---|---|
+| `limit` | Memory of Firefox with a unit, e.g. `1500MiB` or `1.5GiB`. Required. |
+| `for` | How long the memory has to stay over the limit, default `1h`. |
+| `interval` | How often the memory is checked, default `5m`. |
+| `cooldown` | Least time between two restarts, default `6h`. |
+
+Every restart is a warning in the journal, and in Loki when `log` is set. Requires `kiosk`. It can be used with `reboot` or `kiosk.restart`.
+
+Set `limit` a bit above what Firefox normally uses.
 
 ## log
 

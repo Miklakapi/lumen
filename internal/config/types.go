@@ -1,6 +1,10 @@
 package config
 
-import "time"
+import (
+	"time"
+
+	"github.com/Miklakapi/byteflow"
+)
 
 // A missing section or option means the feature is off.
 type Config struct {
@@ -10,6 +14,7 @@ type Config struct {
 	Idle    *IdleConfig   `yaml:"idle"`
 	Reboot  *RebootConfig `yaml:"reboot"`
 	Log     *LogConfig    `yaml:"log"`
+	Guard   *GuardConfig  `yaml:"guard"`
 }
 
 type KioskConfig struct {
@@ -51,4 +56,21 @@ type LokiConfig struct {
 type BasicAuthConfig struct {
 	Username string `yaml:"username"`
 	Password string `yaml:"password"`
+}
+
+// Restarts the browser when it keeps too much memory for too long.
+type GuardConfig struct {
+	Limit    ByteSize      `yaml:"limit"`    // e.g. 1500MiB. Required.
+	For      time.Duration `yaml:"for"`      // Default 1h.
+	Interval time.Duration `yaml:"interval"` // How often memory is checked, default 5m.
+	Cooldown time.Duration `yaml:"cooldown"` // Least time between restarts, default 6h.
+}
+
+// ByteSize is written with a unit, e.g. 1500MiB or 1.5GiB.
+type ByteSize byteflow.Size
+
+func (s *ByteSize) UnmarshalText(text []byte) error {
+	size, err := byteflow.ParseSize(string(text))
+	*s = ByteSize(size)
+	return err
 }

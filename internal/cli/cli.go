@@ -39,13 +39,13 @@ System:
 Flags:
 `
 
-// Number of arguments each command accepts. "session-start", "dim" and "restore"
+// Number of arguments each command accepts. "session-start", "dim", "restore" and "guard"
 // are used by the files that apply generates.
 var commands = map[string]struct{ min, max int }{
 	"apply": {}, "status": {}, "start": {}, "stop": {}, "restart": {},
 	"maintenance": {1, 1}, "screen": {1, 1}, "brightness": {0, 1},
 	"doctor": {}, "logs": {}, "edit": {}, "validate": {}, "remove": {},
-	"session-start": {}, "dim": {}, "restore": {},
+	"session-start": {}, "dim": {}, "restore": {}, "guard": {},
 }
 
 func ParseFlags() (CLI, error) {

@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/Miklakapi/lumen/internal/systemd"
 )
@@ -23,8 +24,9 @@ func Remove() (removed []string, err error) {
 		}
 	}
 
-	for _, path := range append(p.managedFiles(), p.maintenance) {
-		if path != p.maintenance && foreign(path) {
+	state := []string{p.maintenance, p.guard}
+	for _, path := range append(p.managedFiles(), state...) {
+		if !slices.Contains(state, path) && foreign(path) {
 			continue
 		}
 
