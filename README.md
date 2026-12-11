@@ -43,6 +43,7 @@ lumen apply         # start the panel
 - On-screen keyboard can be turned off
 - Maintenance mode, which survives a reboot
 - Nightly reboot of the system or of just the browser
+- Errors sent to Grafana Loki
 - Check that the browser is really on the screen
 - Status as JSON and stable exit codes
 - Works from the desktop, SSH and system services

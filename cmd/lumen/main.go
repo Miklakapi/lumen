@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/exec"
 	"strconv"
@@ -13,6 +14,7 @@ import (
 	"github.com/Miklakapi/lumen/internal/config"
 	"github.com/Miklakapi/lumen/internal/display"
 	"github.com/Miklakapi/lumen/internal/kiosk"
+	"github.com/Miklakapi/lumen/internal/logsink"
 	"github.com/Miklakapi/lumen/internal/version"
 )
 
@@ -36,6 +38,8 @@ func main() {
 	}
 
 	if err := run(flags); err != nil {
+		logFailure(flags, err)
+
 		switch {
 		case errors.Is(err, kiosk.ErrUnhealthy):
 			printErrorAndExit(err, exitUnhealthy)
@@ -261,6 +265,23 @@ func yesNo(value bool) string {
 		return "yes"
 	}
 	return "no"
+}
+
+// logFailure sends the error to Loki, unless a person ran the command in a terminal.
+// The services and timers that apply creates are not run in one.
+func logFailure(flags cli.CLI, err error) {
+	log := config.Log(flags.ConfigPath)
+	if log == nil || log.Loki == nil || inTerminal() {
+		return
+	}
+
+	host, _ := os.Hostname()
+	slog.New(logsink.NewLoki(*log.Loki, log.Level, host)).Error("command failed", "command", flags.Command, "error", err)
+}
+
+func inTerminal() bool {
+	info, err := os.Stderr.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
 func printErrorAndExit(err error, code int) {

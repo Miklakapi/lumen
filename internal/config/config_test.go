@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func load(t *testing.T, content string) (Config, error) {
@@ -20,7 +21,7 @@ func TestMissingSectionsAreOff(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Kiosk != nil || cfg.Idle != nil || cfg.Reboot != nil || cfg.Display.Brightness != nil {
+	if cfg.Kiosk != nil || cfg.Idle != nil || cfg.Reboot != nil || cfg.Log != nil || cfg.Display.Brightness != nil {
 		t.Errorf("empty file turned something on: %+v", cfg)
 	}
 }
@@ -61,6 +62,13 @@ func TestValidation(t *testing.T) {
 		{"reboot:\n  time: \"24:00\"\n", false},
 		{"kiosk:\n  url: https://example.org\n  restart: \"03:00\"\n", true},
 		{"kiosk:\n  url: https://example.org\n  restart: \"3am\"\n", false},
+		{"log:\n  level: warn\n", true},
+		{"log:\n  level: loud\n", false},
+		{"log:\n  loki:\n    url: https://loki.example/loki/api/v1/push\n", true},
+		{"log:\n  loki:\n    url: loki.example\n", false},
+		{"log:\n  loki: {}\n", false},
+		{"log:\n  loki:\n    url: https://loki.example\n    timeout: -1s\n", false},
+		{"log:\n  loki:\n    url: https://loki.example\n    basic_auth:\n      password: x\n", false},
 		{"kiosk:\n  url: https://example.org\n  restart: \"03:00\"\nreboot:\n  time: \"00:00\"\n", false},
 	}
 
@@ -68,5 +76,18 @@ func TestValidation(t *testing.T) {
 		if _, err := load(t, test.content); (err == nil) != test.valid {
 			t.Errorf("%q: valid = %v, error: %v", test.content, test.valid, err)
 		}
+	}
+}
+
+func TestLogSurvivesMistakesElsewhere(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "lumen.yaml")
+	content := "kiosk:\n  urll: x\nlog:\n  loki:\n    url: https://loki.example\n"
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	log := Log(path)
+	if log == nil || log.Loki == nil || log.Level != "warn" || log.Loki.Timeout != 3*time.Second {
+		t.Errorf("Log() = %+v", log)
 	}
 }

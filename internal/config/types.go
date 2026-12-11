@@ -9,6 +9,7 @@ type Config struct {
 	Display DisplayConfig `yaml:"display"`
 	Idle    *IdleConfig   `yaml:"idle"`
 	Reboot  *RebootConfig `yaml:"reboot"`
+	Log     *LogConfig    `yaml:"log"`
 }
 
 type KioskConfig struct {
@@ -32,4 +33,22 @@ type IdleConfig struct {
 // Nightly reboot of the whole system.
 type RebootConfig struct {
 	Time string `yaml:"time"`
+}
+
+// Only Loki is filtered by the level. The journal gets everything.
+type LogConfig struct {
+	Level string      `yaml:"level"` // debug, info, warn or error. Default warn.
+	Loki  *LokiConfig `yaml:"loki"`
+}
+
+type LokiConfig struct {
+	URL                string           `yaml:"url"`
+	Timeout            time.Duration    `yaml:"timeout"` // Default 3s.
+	BasicAuth          *BasicAuthConfig `yaml:"basic_auth"`
+	InsecureSkipVerify bool             `yaml:"insecure_skip_verify"`
+}
+
+type BasicAuthConfig struct {
+	Username string `yaml:"username"`
+	Password string `yaml:"password"`
 }

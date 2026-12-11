@@ -34,6 +34,10 @@ func Doctor(configPath string) []Check {
 		return checks
 	}
 
+	if log := cfg.Log; log != nil && log.Loki != nil && log.Loki.BasicAuth != nil {
+		add("configuration is private", checkPrivate(configPath))
+	}
+
 	_, err = findFirefox()
 	add("firefox", err)
 	for _, name := range []string{"swayidle", "wlr-randr", "wlrctl"} {
@@ -98,6 +102,18 @@ func checkAutologin() error {
 	}
 	if !bytes.Contains(data, []byte("\nautologin-user=")) {
 		return errors.New("turn it on with: sudo raspi-config")
+	}
+	return nil
+}
+
+// The password of Loki is in the file, which the panel user has to read.
+func checkPrivate(path string) error {
+	info, err := os.Stat(path)
+	if err != nil {
+		return err
+	}
+	if info.Mode().Perm()&0o004 != 0 {
+		return fmt.Errorf("everyone can read the password, run: sudo chown root:$USER %s && sudo chmod 640 %s", path, path)
 	}
 	return nil
 }

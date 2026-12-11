@@ -89,7 +89,7 @@ ConditionPathExists=!%s
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemctl --user restart ` + kioskUnit + `
+ExecStart=%s --config %s restart
 `
 
 const autostartFile = header + `[Desktop Entry]
@@ -194,7 +194,7 @@ func desiredFiles(cfg config.Config, configPath string, p paths) (map[string]str
 
 		if cfg.Kiosk.Restart != "" {
 			files[p.unit(restartTimerUnit)] = fmt.Sprintf(restartTimerFile, cfg.Kiosk.Restart)
-			files[p.unit(restartServiceUnit)] = fmt.Sprintf(restartServiceFile, p.maintenance)
+			files[p.unit(restartServiceUnit)] = fmt.Sprintf(restartServiceFile, p.maintenance, unitArgument(binary), unitArgument(configPath))
 			wanted = append(wanted, restartTimerUnit)
 		}
 	}

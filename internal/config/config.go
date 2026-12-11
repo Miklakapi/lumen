@@ -54,6 +54,26 @@ func Editor(path string) string {
 	return "nano"
 }
 
+// Log returns the log settings of the file, or nil when there are none or they are wrong.
+// It ignores other mistakes, so that a broken file can still be reported to Loki.
+func Log(path string) *LogConfig {
+	var cfg Config
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	_ = yaml.Unmarshal(data, &cfg)
+
+	normalize(&cfg)
+
+	if validateLog(cfg.Log) != nil {
+		return nil
+	}
+
+	return cfg.Log
+}
+
 func normalize(cfg *Config) {
 	cfg.Display.Rotation = strings.ToLower(strings.TrimSpace(cfg.Display.Rotation))
 
@@ -67,11 +87,25 @@ func normalize(cfg *Config) {
 	if cfg.Reboot != nil {
 		cfg.Reboot.Time = strings.TrimSpace(cfg.Reboot.Time)
 	}
+
+	if cfg.Log != nil {
+		cfg.Log.Level = strings.ToLower(strings.TrimSpace(cfg.Log.Level))
+		if cfg.Log.Level == "" {
+			cfg.Log.Level = "warn"
+		}
+
+		if loki := cfg.Log.Loki; loki != nil {
+			loki.URL = strings.TrimSpace(loki.URL)
+			if loki.Timeout == 0 {
+				loki.Timeout = 3 * time.Second
+			}
+		}
+	}
 }
 
 func validate(cfg Config) error {
 	if cfg.Kiosk != nil {
-		if err := validateURL(cfg.Kiosk.URL); err != nil {
+		if err := validateURL("kiosk.url", cfg.Kiosk.URL); err != nil {
 			return err
 		}
 
@@ -114,6 +148,35 @@ func validate(cfg Config) error {
 		}
 	}
 
+	return validateLog(cfg.Log)
+}
+
+func validateLog(log *LogConfig) error {
+	if log == nil {
+		return nil
+	}
+
+	switch log.Level {
+	case "debug", "info", "warn", "error":
+	default:
+		return fmt.Errorf("config: log.level must be one of: debug, info, warn, error (got: %s)", log.Level)
+	}
+
+	loki := log.Loki
+	if loki == nil {
+		return nil
+	}
+
+	if err := validateURL("log.loki.url", loki.URL); err != nil {
+		return err
+	}
+	if loki.Timeout < 0 {
+		return errors.New("config: log.loki.timeout must be positive (e.g. 3s)")
+	}
+	if loki.BasicAuth != nil && loki.BasicAuth.Username == "" {
+		return errors.New("config: log.loki.basic_auth.username is required")
+	}
+
 	return nil
 }
 
@@ -125,14 +188,14 @@ func validateTime(name, value string) error {
 	return nil
 }
 
-func validateURL(address string) error {
+func validateURL(name, address string) error {
 	if address == "" {
-		return errors.New("config: kiosk.url is required")
+		return fmt.Errorf("config: %s is required", name)
 	}
 
 	u, err := url.Parse(address)
 	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
-		return fmt.Errorf("config: kiosk.url must be an http or https URL (got: %s)", address)
+		return fmt.Errorf("config: %s must be an http or https URL (got: %s)", name, address)
 	}
 
 	return nil

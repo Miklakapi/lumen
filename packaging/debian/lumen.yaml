@@ -18,3 +18,11 @@ idle:                   # dim the screen when nobody touches it
 
 reboot:                 # reboot the system every day
   time: "00:00"
+
+# log:                  # send errors to Grafana Loki, the journal keeps everything
+#   level: warn         # debug, info, warn, error
+#   loki:
+#     url: https://loki.example/loki/api/v1/push
+#     basic_auth:
+#       username: lumen
+#       password: secret

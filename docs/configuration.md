@@ -25,6 +25,15 @@ idle:
 
 reboot:
   time: "00:00"
+
+log:
+  level: warn
+  loki:
+    url: https://loki.example/loki/api/v1/push
+    timeout: 3s
+    basic_auth:
+      username: lumen
+      password: secret
 ```
 
 ## editor
@@ -63,3 +72,24 @@ A touch brings back the previous brightness.
 | `time` | `HH:MM`. The system reboots every day at this time, except in maintenance mode. |
 
 Remove the section when something else, e.g. a supervisor, takes care of the panel.
+
+## log
+
+Sends errors to Grafana Loki. The journal always gets everything, so `lumen logs` does not change.
+
+| Option | Description |
+|---|---|
+| `level` | `debug`, `info`, `warn` or `error`. Records from this level up go to Loki, default `warn`. |
+| `loki.url` | Push endpoint, `http` or `https`. Required. |
+| `loki.timeout` | Time to wait for Loki, default `3s`. A record that cannot be sent is only in the journal. |
+| `loki.basic_auth` | `username` and `password`. |
+| `loki.insecure_skip_verify` | `true` accepts any TLS certificate. For testing only. |
+
+Only commands that nobody runs in a terminal are sent: the ones started by the services and timers that `apply` creates. Each line has the labels `job=lumen` and `host`.
+
+The password is in this file, which the panel user has to read. Let `lumen doctor` check that others cannot:
+
+```bash
+sudo chown root:$USER /etc/lumen.yaml
+sudo chmod 640 /etc/lumen.yaml
+```
