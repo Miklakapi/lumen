@@ -34,6 +34,19 @@ lumen apply
 
 Log in to your page in Firefox once. Lumen uses the default Firefox profile. Without a physical keyboard, keep `hide_keyboard: false` until you have logged in.
 
+## Update
+
+```bash
+sudo apt update
+sudo apt install --only-upgrade lumen
+```
+
+APT may ask whether to replace `/etc/lumen.yaml`. The default answer keeps your file. To keep it without being asked, e.g. in a script:
+
+```bash
+sudo apt install --only-upgrade -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold lumen
+```
+
 ## Uninstall
 
 ```bash
