@@ -4,6 +4,7 @@ editor: nano            # used by "lumen edit", e.g. vim
 
 kiosk:
   url: http://homeassistant.local:8123
+  # restart: "00:00"    # restart only the browser every day, instead of "reboot"
 
 display:
   brightness: 50        # 0-100

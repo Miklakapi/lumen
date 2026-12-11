@@ -59,6 +59,9 @@ func TestValidation(t *testing.T) {
 		{"idle:\n  brightness: 10\n", false},
 		{"reboot:\n  time: \"23:30\"\n", true},
 		{"reboot:\n  time: \"24:00\"\n", false},
+		{"kiosk:\n  url: https://example.org\n  restart: \"03:00\"\n", true},
+		{"kiosk:\n  url: https://example.org\n  restart: \"3am\"\n", false},
+		{"kiosk:\n  url: https://example.org\n  restart: \"03:00\"\nreboot:\n  time: \"00:00\"\n", false},
 	}
 
 	for _, test := range tests {

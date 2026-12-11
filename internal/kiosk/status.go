@@ -17,6 +17,7 @@ type Report struct {
 	Idle        string `json:"idle"`
 	Brightness  *int   `json:"brightness"`
 	Reboot      string `json:"reboot"`
+	Restart     string `json:"restart"`
 }
 
 func Status(cfg config.Config) (Report, error) {
@@ -36,6 +37,7 @@ func Status(cfg config.Config) (Report, error) {
 
 	if cfg.Kiosk != nil {
 		report.URL = cfg.Kiosk.URL
+		report.Restart = cfg.Kiosk.Restart
 		unit, err := systemd.Show(kioskUnit)
 		if err != nil {
 			return report, err

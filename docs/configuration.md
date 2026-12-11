@@ -11,6 +11,7 @@ editor: nano
 
 kiosk:
   url: http://homeassistant.local:8123
+  # restart: "00:00"
 
 display:
   brightness: 50
@@ -35,6 +36,7 @@ Program opened by `lumen edit`, default `nano`. It has to be installed.
 | Option | Description |
 |---|---|
 | `url` | Page shown by Firefox, `http` or `https`. Required. |
+| `restart` | `HH:MM`. Firefox restarts every day at this time, except in maintenance mode. Cannot be used together with `reboot`. |
 
 ## display
 

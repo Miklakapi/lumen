@@ -24,6 +24,25 @@ func TestHideKeyboard(t *testing.T) {
 	}
 }
 
+func TestKioskRestart(t *testing.T) {
+	p := paths{units: t.TempDir(), autostart: t.TempDir()}
+	_, err := findFirefox()
+	if err != nil {
+		t.Skip(err)
+	}
+
+	for _, restart := range []string{"03:00", ""} {
+		cfg := config.Config{Kiosk: &config.KioskConfig{URL: "http://panel.local", Restart: restart}}
+		files, err := desiredFiles(cfg, "/etc/lumen.yaml", p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := files[p.unit(restartTimerUnit)] != ""; got != (restart != "") {
+			t.Errorf("restart %q: timer wanted = %v", restart, got)
+		}
+	}
+}
+
 // A file the user made by hand must survive apply and remove.
 func TestForeign(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "squeekboard.desktop")

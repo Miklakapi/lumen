@@ -61,6 +61,7 @@ func normalize(cfg *Config) {
 
 	if cfg.Kiosk != nil {
 		cfg.Kiosk.URL = strings.TrimSpace(cfg.Kiosk.URL)
+		cfg.Kiosk.Restart = strings.TrimSpace(cfg.Kiosk.Restart)
 	}
 
 	if cfg.Reboot != nil {
@@ -72,6 +73,15 @@ func validate(cfg Config) error {
 	if cfg.Kiosk != nil {
 		if err := validateURL(cfg.Kiosk.URL); err != nil {
 			return err
+		}
+
+		if cfg.Kiosk.Restart != "" {
+			if err := validateTime("kiosk.restart", cfg.Kiosk.Restart); err != nil {
+				return err
+			}
+			if cfg.Reboot != nil {
+				return errors.New("config: kiosk.restart and reboot cannot be used together")
+			}
 		}
 	}
 
@@ -99,9 +109,17 @@ func validate(cfg Config) error {
 	}
 
 	if cfg.Reboot != nil {
-		if _, err := time.Parse("15:04", cfg.Reboot.Time); err != nil {
-			return fmt.Errorf("config: reboot.time must be HH:MM (got: %q)", cfg.Reboot.Time)
+		if err := validateTime("reboot.time", cfg.Reboot.Time); err != nil {
+			return err
 		}
+	}
+
+	return nil
+}
+
+func validateTime(name, value string) error {
+	if _, err := time.Parse("15:04", value); err != nil {
+		return fmt.Errorf("config: %s must be HH:MM (got: %q)", name, value)
 	}
 
 	return nil

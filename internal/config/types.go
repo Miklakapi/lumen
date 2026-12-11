@@ -12,7 +12,8 @@ type Config struct {
 }
 
 type KioskConfig struct {
-	URL string `yaml:"url"`
+	URL     string `yaml:"url"`
+	Restart string `yaml:"restart"` // HH:MM, restarts only the browser. Excludes "reboot".
 }
 
 type DisplayConfig struct {

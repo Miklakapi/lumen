@@ -42,7 +42,7 @@ lumen apply         # start the panel
 - Screen resolution and rotation
 - On-screen keyboard can be turned off
 - Maintenance mode, which survives a reboot
-- Nightly reboot
+- Nightly reboot of the system or of just the browser
 - Check that the browser is really on the screen
 - Status as JSON and stable exit codes
 - Works from the desktop, SSH and system services

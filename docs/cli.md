@@ -70,6 +70,7 @@ Run commands as the panel user, without `sudo`. Only `edit` needs `sudo`.
   "on_screen": true,
   "idle": "active",
   "brightness": 50,
-  "reboot": "00:00"
+  "reboot": "00:00",
+  "restart": ""
 }
 ```

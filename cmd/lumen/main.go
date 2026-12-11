@@ -144,6 +144,7 @@ func status(cfg config.Config, asJSON bool) error {
 		fmt.Println("idle:       ", report.Idle)
 		fmt.Println("brightness: ", brightness)
 		fmt.Println("reboot:     ", report.Reboot)
+		fmt.Println("restart:    ", report.Restart)
 	}
 
 	if !report.Healthy {
@@ -217,7 +218,7 @@ func doctor(configPath string) error {
 // as a member of the adm or systemd-journal group.
 func logs(follow bool) error {
 	args := []string{"--no-pager", "--lines", "100"}
-	for _, unit := range []string{"lumen-kiosk.service", "lumen-idle.service", "lumen-reboot.service"} {
+	for _, unit := range []string{"lumen-kiosk.service", "lumen-kiosk-restart.service", "lumen-idle.service", "lumen-reboot.service"} {
 		args = append(args, "--user-unit", unit)
 	}
 	if follow {
