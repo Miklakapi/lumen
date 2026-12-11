@@ -1,5 +1,10 @@
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
+  # Apply the backlight rule now, without a reboot.
+  if [ -S /run/udev/control ]; then
+    udevadm control --reload-rules
+    udevadm trigger --subsystem-match=backlight --action=change
+  fi
   echo 'As the panel user: sudo lumen edit, lumen doctor, lumen apply.'
 fi

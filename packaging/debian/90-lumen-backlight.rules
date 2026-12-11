@@ -1,0 +1,2 @@
+# Lets the video group change the screen brightness without sudo.
+ACTION=="add|change", SUBSYSTEM=="backlight", RUN+="/bin/chgrp video /sys%p/brightness", RUN+="/bin/chmod g+w /sys%p/brightness"

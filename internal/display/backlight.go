@@ -110,7 +110,8 @@ func (b Backlight) write(value int) error {
 }
 
 // The saved value is kept in memory, so a reboot starts with a clean state.
-func savedPath() string {
+// A variable, so tests can use a temporary file.
+var savedPath = func() string {
 	return filepath.Join(systemd.RuntimeDir(), "lumen.brightness")
 }
 

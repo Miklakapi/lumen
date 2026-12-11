@@ -8,6 +8,7 @@ kiosk:
 display:
   brightness: 50        # 0-100
   # rotation: 270       # normal, 90, 180, 270; unset keeps the system setting
+  # resolution: 1920x1080   # or 1920x1080@60; unset keeps the system setting
 
 idle:                   # dim the screen when nobody touches it
   timeout: 90s

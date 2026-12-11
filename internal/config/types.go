@@ -18,6 +18,7 @@ type KioskConfig struct {
 type DisplayConfig struct {
 	Brightness *int   `yaml:"brightness"` // Pointer, because 0 is a valid value.
 	Rotation   string `yaml:"rotation"`
+	Resolution string `yaml:"resolution"`
 }
 
 type IdleConfig struct {

@@ -117,8 +117,8 @@ func SessionStart(cfg config.Config) error {
 }
 
 func applyDisplay(cfg config.Config) error {
-	if cfg.Display.Rotation != "" {
-		if err := display.Rotate(cfg.Display.Rotation); err != nil {
+	if cfg.Display.Resolution != "" || cfg.Display.Rotation != "" {
+		if err := display.SetOutput(cfg.Display.Resolution, cfg.Display.Rotation); err != nil {
 			return err
 		}
 	}

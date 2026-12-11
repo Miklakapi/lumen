@@ -7,12 +7,13 @@ BIN ?= lumen
 CMD ?= ./cmd/lumen/main.go
 OUT ?= ./bin/$(BIN)
 
-.PHONY: help run build clean
+.PHONY: help run build test clean
 
 help:
 	@echo "Targets:"
 	@echo "  make run -- [flags]        Run app (passes flags after --)"
 	@echo "  make build                 Build binary into ./bin/"
+	@echo "  make test                  Run tests"
 	@echo "  make clean                 Remove ./bin/"
 	@echo ""
 	@echo "Examples:"
@@ -26,6 +27,9 @@ run:
 build:
 	mkdir -p ./bin
 	$(GO) build -o $(OUT) $(CMD)
+
+test:
+	$(GO) test ./...
 
 clean:
 	rm -rf ./bin

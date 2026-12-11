@@ -3,8 +3,13 @@ package kiosk
 import (
 	"bytes"
 	"errors"
+	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
+	"os/user"
+	"slices"
+	"strconv"
 
 	"github.com/Miklakapi/lumen/internal/config"
 	"github.com/Miklakapi/lumen/internal/display"
@@ -44,7 +49,9 @@ func Doctor(configPath string) []Check {
 
 	backlight, err := display.Open()
 	if err == nil {
-		err = backlight.Writable()
+		if err = backlight.Writable(); errors.Is(err, fs.ErrPermission) {
+			err = backlightAccess(err)
+		}
 	}
 	add("backlight", err)
 
@@ -59,6 +66,28 @@ func Doctor(configPath string) []Check {
 	add("system matches configuration", checkFiles(cfg, configPath, p))
 
 	return checks
+}
+
+// The brightness file is normally writable by the video group.
+func backlightAccess(cause error) error {
+	group, err := user.LookupGroup("video")
+	if err != nil {
+		return fmt.Errorf("%w (there is no video group)", cause)
+	}
+	gid, err := strconv.Atoi(group.Gid)
+	if err != nil {
+		return cause
+	}
+	groups, err := os.Getgroups()
+	if err != nil {
+		return cause
+	}
+
+	if !slices.Contains(groups, gid) {
+		return fmt.Errorf("%w (run: sudo usermod -aG video $USER, then log in again)", cause)
+	}
+
+	return fmt.Errorf("%w (the video group cannot write it, a udev rule is needed)", cause)
 }
 
 // Raspberry Pi OS logs in through lightdm. Other login managers are not checked.

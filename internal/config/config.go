@@ -7,11 +7,15 @@ import (
 	"io"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
 )
+
+// WIDTHxHEIGHT with an optional refresh rate, e.g. 1920x1080@60.
+var resolutionPattern = regexp.MustCompile(`^[1-9][0-9]*x[1-9][0-9]*(@[1-9][0-9]*(\.[0-9]+)?)?$`)
 
 func Load(path string) (Config, error) {
 	var cfg Config
@@ -53,6 +57,8 @@ func Editor(path string) string {
 func normalize(cfg *Config) {
 	cfg.Display.Rotation = strings.ToLower(strings.TrimSpace(cfg.Display.Rotation))
 
+	cfg.Display.Resolution = strings.ToLower(strings.TrimSpace(cfg.Display.Resolution))
+
 	if cfg.Kiosk != nil {
 		cfg.Kiosk.URL = strings.TrimSpace(cfg.Kiosk.URL)
 	}
@@ -77,6 +83,10 @@ func validate(cfg Config) error {
 	case "", "normal", "90", "180", "270":
 	default:
 		return fmt.Errorf("config: display.rotation must be one of: normal, 90, 180, 270 (got: %s)", cfg.Display.Rotation)
+	}
+
+	if r := cfg.Display.Resolution; r != "" && !resolutionPattern.MatchString(r) {
+		return fmt.Errorf("config: display.resolution must look like 1920x1080 or 1920x1080@60 (got: %s)", r)
 	}
 
 	if cfg.Idle != nil {

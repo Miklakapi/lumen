@@ -39,7 +39,7 @@ lumen apply         # start the panel
 - Firefox in kiosk mode as a systemd user service
 - Screen dimming after inactivity, wake up on touch
 - Backlight brightness and screen on/off
-- Screen rotation
+- Screen resolution and rotation
 - Maintenance mode, which survives a reboot
 - Nightly reboot
 - Check that the browser is really on the screen
