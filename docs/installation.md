@@ -34,6 +34,10 @@ lumen apply
 
 Log in to your page in Firefox once. Lumen uses the default Firefox profile. Without a physical keyboard, keep `hide_keyboard: false` until you have logged in.
 
+## Login screen
+
+After login, e.g. over SSH, the package shows the Lumen logo with the system, address, uptime, memory, disk and temperature. It replaces the Debian kernel line and warranty text, which come back when you uninstall.
+
 ## Update
 
 ```bash

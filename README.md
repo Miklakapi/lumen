@@ -47,6 +47,7 @@ lumen apply         # start the panel
 - Errors sent to Grafana Loki
 - Check that the browser is really on the screen
 - Status as JSON and stable exit codes
+- Login screen with the state of the machine
 - Works from the desktop, SSH and system services
 
 ## Technologies

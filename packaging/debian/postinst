@@ -6,5 +6,13 @@ if [ "$1" = configure ]; then
     udevadm control --reload-rules
     udevadm trigger --subsystem-match=backlight --action=change
   fi
+  # The Lumen login screen replaces the Debian texts. The override survives upgrades of base-files.
+  uname=/etc/update-motd.d/10-uname
+  if [ -e "$uname" ] && ! dpkg-statoverride --list "$uname" >/dev/null; then
+    dpkg-statoverride --update --add root root 644 "$uname"
+  fi
+  if cmp -s /etc/motd /usr/share/base-files/motd; then
+    rm /etc/motd
+  fi
   echo 'As the panel user: sudo lumen edit, lumen doctor, lumen apply.'
 fi

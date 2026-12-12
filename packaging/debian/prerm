@@ -1,5 +1,11 @@
 #!/bin/sh
 set -e
 if [ "$1" = remove ]; then
+  uname=/etc/update-motd.d/10-uname
+  if dpkg-statoverride --list "$uname" >/dev/null; then
+    dpkg-statoverride --remove "$uname"
+    [ ! -e "$uname" ] || chmod 755 "$uname"
+  fi
+  [ -e /etc/motd ] || cp /usr/share/base-files/motd /etc/motd
   echo 'Files in the home directory stay. Run "lumen remove" as the panel user to delete them.'
 fi
