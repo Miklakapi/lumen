@@ -82,7 +82,7 @@ Restarts Firefox when it keeps too much memory for too long. Without `idle` it r
 
 | Option | Description |
 |---|---|
-| `limit` | Memory of Firefox with a unit, e.g. `1500MiB` or `1.5GiB`. Required. |
+| `limit` | Memory of Firefox, in RAM and swap, with a unit, e.g. `1500MiB` or `1.5GiB`. Required. |
 | `for` | How long the memory has to stay over the limit, default `1h`. |
 | `interval` | How often the memory is checked, default `5m`. |
 | `cooldown` | Least time between two restarts, default `6h`. |

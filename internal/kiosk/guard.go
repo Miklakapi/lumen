@@ -79,8 +79,9 @@ func Guard(cfg config.Config) error {
 	return Start("restart", cfg)
 }
 
-// kioskMemory is the proportional memory of the browser processes. Memory shared
-// between them is counted once, which the RSS of each process would not do.
+// kioskMemory is the proportional memory of the browser processes, in RAM and in swap,
+// so swapping does not hide a leak. Memory shared between them is counted once,
+// which the RSS of each process would not do.
 // The memory controller of cgroups is not delegated to user services, so this sums by hand.
 func kioskMemory() (byteflow.Size, error) {
 	unit, err := systemd.Show(kioskUnit)
@@ -115,15 +116,20 @@ func proportionalMemory(pid string) byteflow.Size {
 		return 0
 	}
 
-	for _, line := range strings.Split(string(data), "\n") {
+	return parseSmapsRollup(string(data))
+}
+
+func parseSmapsRollup(data string) byteflow.Size {
+	var total byteflow.Size
+	for _, line := range strings.Split(data, "\n") {
 		fields := strings.Fields(line)
-		if len(fields) == 3 && fields[0] == "Pss:" {
+		if len(fields) == 3 && (fields[0] == "Pss:" || fields[0] == "SwapPss:") {
 			kibibytes, _ := strconv.ParseInt(fields[1], 10, 64)
-			return byteflow.Size(kibibytes) * byteflow.KiB
+			total += byteflow.Size(kibibytes) * byteflow.KiB
 		}
 	}
 
-	return 0
+	return total
 }
 
 // A missing or broken file means nothing is remembered.

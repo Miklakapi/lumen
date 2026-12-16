@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Miklakapi/byteflow"
+
 	"github.com/Miklakapi/lumen/internal/config"
 )
 
@@ -105,6 +107,18 @@ func TestGuardTimer(t *testing.T) {
 
 	if timer := files[p.unit(guardTimerUnit)]; !strings.Contains(timer, "OnUnitActiveSec=300s") {
 		t.Errorf("timer lacks the interval:\n%s", timer)
+	}
+}
+
+func TestParseSmapsRollup(t *testing.T) {
+	data := `Rss:     800 kB
+Pss:     500 kB
+Pss_Anon: 400 kB
+Swap:    350 kB
+SwapPss: 300 kB
+`
+	if got := parseSmapsRollup(data); got != 800*byteflow.KiB {
+		t.Errorf("got %v, want RAM and swap summed to 800 KiB", got)
 	}
 }
 
