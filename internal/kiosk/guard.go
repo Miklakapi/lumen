@@ -68,7 +68,7 @@ func Guard(cfg config.Config) error {
 		return nil
 	}
 
-	slog.Warn("restarting the kiosk, it uses too much memory",
+	slog.Info("restarting the kiosk, it uses too much memory",
 		"memory", used, "limit", byteflow.Size(g.Limit), "over_for", now.Sub(state.Exceeded).Round(time.Second))
 
 	// Saved first, so a restart that fails is not repeated before the cooldown ends.

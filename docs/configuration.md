@@ -87,7 +87,7 @@ Restarts Firefox when it keeps too much memory for too long. Without `idle` it r
 | `interval` | How often the memory is checked, default `5m`. |
 | `cooldown` | Least time between two restarts, default `6h`. |
 
-Every restart is a warning in the journal, and in Loki when `log` is set. Requires `kiosk`. It can be used with `reboot` or `kiosk.restart`.
+Every restart is logged at the `info` level, so by default it stays in the journal and does not go to Loki. Requires `kiosk`. It can be used with `reboot` or `kiosk.restart`.
 
 Set `limit` a bit above what Firefox normally uses.
 
