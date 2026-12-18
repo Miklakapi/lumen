@@ -98,6 +98,7 @@ func run(flags cli.CLI) error {
 	case "maintenance":
 		return kiosk.Maintenance(flags.Args[0] == "on", cfg, flags.ConfigPath)
 	case "session-start":
+		slog.Info("panel started", "version", version.VersionString())
 		return kiosk.SessionStart(cfg)
 	case "guard":
 		return kiosk.Guard(cfg)
