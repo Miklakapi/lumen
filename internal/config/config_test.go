@@ -93,7 +93,7 @@ func TestLogSurvivesMistakesElsewhere(t *testing.T) {
 	}
 
 	log := Log(path)
-	if log == nil || log.Loki == nil || log.Level != "warn" || log.Loki.Timeout != 3*time.Second {
+	if log == nil || log.Loki == nil || log.Level != "info" {
 		t.Errorf("Log() = %+v", log)
 	}
 }

@@ -97,14 +97,7 @@ func normalize(cfg *Config) {
 	if cfg.Log != nil {
 		cfg.Log.Level = strings.ToLower(strings.TrimSpace(cfg.Log.Level))
 		if cfg.Log.Level == "" {
-			cfg.Log.Level = "warn"
-		}
-
-		if loki := cfg.Log.Loki; loki != nil {
-			loki.URL = strings.TrimSpace(loki.URL)
-			if loki.Timeout == 0 {
-				loki.Timeout = 3 * time.Second
-			}
+			cfg.Log.Level = "info"
 		}
 	}
 }
@@ -198,19 +191,10 @@ func validateLog(log *LogConfig) error {
 		return fmt.Errorf("config: log.level must be one of: debug, info, warn, error (got: %s)", log.Level)
 	}
 
-	loki := log.Loki
-	if loki == nil {
-		return nil
-	}
-
-	if err := validateURL("log.loki.url", loki.URL); err != nil {
-		return err
-	}
-	if loki.Timeout < 0 {
-		return errors.New("config: log.loki.timeout must be positive (e.g. 3s)")
-	}
-	if loki.BasicAuth != nil && loki.BasicAuth.Username == "" {
-		return errors.New("config: log.loki.basic_auth.username is required")
+	if log.Loki != nil {
+		if err := log.Loki.Validate(); err != nil {
+			return fmt.Errorf("config: log.loki.%w", err)
+		}
 	}
 
 	return nil

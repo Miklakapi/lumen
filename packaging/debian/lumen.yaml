@@ -22,8 +22,8 @@ reboot:                 # reboot the system every day
 # guard:                # restart the browser when it uses too much memory
 #   limit: 1500MiB
 
-# log:                  # send errors to Grafana Loki, the journal keeps everything
-#   level: warn         # debug, info, warn, error
+# log:                  # send logs to Grafana Loki, the journal keeps everything
+#   level: info         # debug, info, warn, error
 #   loki:
 #     url: https://loki.example/loki/api/v1/push
 #     basic_auth:

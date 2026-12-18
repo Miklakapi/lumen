@@ -30,7 +30,7 @@ guard:
   limit: 1500MiB
 
 log:
-  level: warn
+  level: info
   loki:
     url: https://loki.example/loki/api/v1/push
     timeout: 3s
@@ -87,23 +87,25 @@ Restarts Firefox when it keeps too much memory for too long. Without `idle` it r
 | `interval` | How often the memory is checked, default `5m`. |
 | `cooldown` | Least time between two restarts, default `6h`. |
 
-Every restart is logged at the `info` level, so by default it stays in the journal and does not go to Loki. Requires `kiosk`. It can be used with `reboot` or `kiosk.restart`.
+Every restart is logged at the `info` level. Requires `kiosk`. It can be used with `reboot` or `kiosk.restart`.
 
 Set `limit` a bit above what Firefox normally uses.
 
 ## log
 
-Sends errors to Grafana Loki. The journal always gets everything, so `lumen logs` does not change.
+Sends logs to Grafana Loki. The journal always gets everything, so `lumen logs` does not change.
 
 | Option | Description |
 |---|---|
-| `level` | `debug`, `info`, `warn` or `error`. Records from this level up go to Loki, default `warn`. |
-| `loki.url` | Push endpoint, `http` or `https`. Required. |
+| `level` | `debug`, `info`, `warn` or `error`. Records from this level up go to Loki, default `info`. |
+| `loki.url` | Push endpoint, `http` or `https`. Required. Redirects are not followed. |
 | `loki.timeout` | Time to wait for Loki, default `3s`. A record that cannot be sent is only in the journal. |
 | `loki.basic_auth` | `username` and `password`. |
+| `loki.ca_file` | Certificate of a local CA. |
 | `loki.insecure_skip_verify` | `true` accepts any TLS certificate. For testing only. |
+| `loki.labels` | Labels added to `job` and `host`. |
 
-Only commands that nobody runs in a terminal are sent: the ones started by the services and timers that `apply` creates. Each line has the labels `job=lumen` and `host`.
+Only commands that nobody runs in a terminal are sent: the ones started by the services and timers that `apply` creates. Each line has the labels `job=lumen`, `host` and those of `loki.labels`.
 
 The password is in this file, which the panel user has to read. Let `lumen doctor` check that others cannot:
 

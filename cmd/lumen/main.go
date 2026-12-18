@@ -10,11 +10,11 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Miklakapi/lokislog"
 	"github.com/Miklakapi/lumen/internal/cli"
 	"github.com/Miklakapi/lumen/internal/config"
 	"github.com/Miklakapi/lumen/internal/display"
 	"github.com/Miklakapi/lumen/internal/kiosk"
-	"github.com/Miklakapi/lumen/internal/logsink"
 	"github.com/Miklakapi/lumen/internal/version"
 )
 
@@ -29,7 +29,8 @@ const (
 func main() {
 	flags, err := cli.ParseFlags()
 	if err != nil {
-		printErrorAndExit(err, exitUsage)
+		reportError(err)
+		os.Exit(exitUsage)
 	}
 
 	if flags.Version {
@@ -37,17 +38,27 @@ func main() {
 		return
 	}
 
-	setupLogging(flags)
+	os.Exit(start(flags))
+}
 
-	if err := run(flags); err != nil {
-		switch {
-		case errors.Is(err, kiosk.ErrUnhealthy):
-			printErrorAndExit(err, exitUnhealthy)
-		case errors.Is(err, kiosk.ErrNoSession):
-			printErrorAndExit(err, exitNoSession)
-		default:
-			printErrorAndExit(err, exitError)
-		}
+// start runs the command and returns the exit code.
+func start(flags cli.CLI) int {
+	closeLogging := setupLogging(flags)
+	defer closeLogging()
+
+	err := run(flags)
+	if err == nil {
+		return 0
+	}
+	reportError(err)
+
+	switch {
+	case errors.Is(err, kiosk.ErrUnhealthy):
+		return exitUnhealthy
+	case errors.Is(err, kiosk.ErrNoSession):
+		return exitNoSession
+	default:
+		return exitError
 	}
 }
 
@@ -271,15 +282,31 @@ func yesNo(value bool) string {
 
 // Logs go to the journal, and to Loki unless a person ran the command in a terminal.
 // The services and timers that apply creates are not run in one.
-func setupLogging(flags cli.CLI) {
+// The returned function sends the logs that still wait for Loki.
+func setupLogging(flags cli.CLI) (closeLogging func()) {
 	handlers := []slog.Handler{slog.NewTextHandler(os.Stderr, nil)}
+	closeLogging = func() {}
 
+	var lokiErr error
 	if log := config.Log(flags.ConfigPath); log != nil && log.Loki != nil && !inTerminal() {
-		host, _ := os.Hostname()
-		handlers = append(handlers, logsink.NewLoki(*log.Loki, log.Level, host))
+		var level slog.Level
+		_ = level.UnmarshalText([]byte(log.Level)) // Log returns only known levels.
+
+		loki, err := lokislog.New(*log.Loki, "lumen", level)
+		if err == nil {
+			handlers = append(handlers, loki)
+			closeLogging = loki.Close
+		}
+		lokiErr = err
 	}
 
 	slog.SetDefault(slog.New(slog.NewMultiHandler(handlers...)).With("command", flags.Command))
+
+	if lokiErr != nil {
+		slog.Error("logs are not sent to Loki", "error", lokiErr)
+	}
+
+	return closeLogging
 }
 
 func inTerminal() bool {
@@ -287,11 +314,10 @@ func inTerminal() bool {
 	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
-func printErrorAndExit(err error, code int) {
+func reportError(err error) {
 	if inTerminal() {
 		fmt.Fprintln(os.Stderr, err)
 	} else {
 		slog.Error("command failed", "error", err)
 	}
-	os.Exit(code)
 }

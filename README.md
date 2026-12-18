@@ -44,7 +44,7 @@ lumen apply         # start the panel
 - Maintenance mode, which survives a reboot
 - Nightly reboot of the system or of just the browser
 - Restart of the browser when it uses too much memory
-- Errors sent to Grafana Loki
+- Logs sent to Grafana Loki
 - Check that the browser is really on the screen
 - Status as JSON and stable exit codes
 - Login screen with the state of the machine

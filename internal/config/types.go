@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/Miklakapi/byteflow"
+	"github.com/Miklakapi/lokislog"
 )
 
 // A missing section or option means the feature is off.
@@ -42,20 +43,8 @@ type RebootConfig struct {
 
 // Only Loki is filtered by the level. The journal gets everything.
 type LogConfig struct {
-	Level string      `yaml:"level"` // debug, info, warn or error. Default warn.
-	Loki  *LokiConfig `yaml:"loki"`
-}
-
-type LokiConfig struct {
-	URL                string           `yaml:"url"`
-	Timeout            time.Duration    `yaml:"timeout"` // Default 3s.
-	BasicAuth          *BasicAuthConfig `yaml:"basic_auth"`
-	InsecureSkipVerify bool             `yaml:"insecure_skip_verify"`
-}
-
-type BasicAuthConfig struct {
-	Username string `yaml:"username"`
-	Password string `yaml:"password"`
+	Level string           `yaml:"level"` // debug, info, warn or error. Default info.
+	Loki  *lokislog.Config `yaml:"loki"`
 }
 
 // Restarts the browser when it keeps too much memory for too long.
