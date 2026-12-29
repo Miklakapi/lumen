@@ -2,7 +2,7 @@
   <img src="docs/images/lumen-logo.svg" alt="Lumen — Light up your panel." width="360">
 </p>
 
-[![license](https://img.shields.io/badge/license-PolyForm_Noncommercial-blue)](LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![linux](https://img.shields.io/badge/os-Linux-green)
 ![language](https://img.shields.io/badge/language-Go_1.27.5-blue)
 
