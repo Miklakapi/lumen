@@ -142,7 +142,11 @@ func applyDisplay(cfg config.Config) error {
 		return err
 	}
 
-	return backlight.Set(*cfg.Display.Brightness)
+	if err := backlight.Set(*cfg.Display.Brightness); err != nil {
+		return err
+	}
+
+	return RestartIdle()
 }
 
 // sync writes or removes a file and reports whether anything changed.

@@ -47,6 +47,22 @@ func Start(action string, cfg config.Config) error {
 	return verify()
 }
 
+// RestartIdle starts counting the idle time again. swayidle does not know the brightness,
+// so a screen lit up without a touch would never be dimmed again.
+func RestartIdle() error {
+	p, err := userPaths()
+	if err != nil {
+		return err
+	}
+	if !exists(p.unit(idleUnit)) {
+		return nil
+	}
+
+	_, err = systemd.Run("try-restart", idleUnit)
+
+	return err
+}
+
 // Stop closes the browser until the next start or login.
 func Stop() error {
 	_, err := systemd.Run("stop", kioskUnit)

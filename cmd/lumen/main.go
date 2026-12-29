@@ -68,7 +68,7 @@ func run(flags cli.CLI) error {
 	case "stop":
 		return kiosk.Stop()
 	case "screen":
-		return screen(flags.Args[0] == "on")
+		return switchScreen(flags.Args[0] == "on")
 	case "brightness":
 		return brightness(flags.Args)
 	case "restore":
@@ -181,6 +181,15 @@ func dim(percent int) error {
 	return display.CatchNextTouch()
 }
 
+// switchScreen is what a person runs, "restore" is what swayidle runs after a touch.
+func switchScreen(on bool) error {
+	if err := screen(on); err != nil || !on {
+		return err
+	}
+
+	return kiosk.RestartIdle()
+}
+
 func screen(on bool) error {
 	backlight, err := display.Open()
 	if err != nil {
@@ -220,7 +229,11 @@ func brightness(args []string) error {
 		return err
 	}
 
-	return backlight.Set(percent)
+	if err := backlight.Set(percent); err != nil {
+		return err
+	}
+
+	return kiosk.RestartIdle()
 }
 
 func doctor(configPath string) error {
