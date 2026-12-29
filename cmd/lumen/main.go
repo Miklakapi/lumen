@@ -106,11 +106,7 @@ func run(flags cli.CLI) error {
 		if cfg.Idle == nil {
 			return nil
 		}
-		backlight, err := display.Open()
-		if err != nil {
-			return err
-		}
-		return backlight.Dim(cfg.Idle.Brightness)
+		return dim(cfg.Idle.Brightness)
 	}
 
 	// "validate": loading the configuration was all there is to do.
@@ -170,6 +166,19 @@ func status(cfg config.Config, asJSON bool) error {
 	}
 
 	return nil
+}
+
+func dim(percent int) error {
+	backlight, err := display.Open()
+	if err != nil {
+		return err
+	}
+
+	if err := backlight.Dim(percent); err != nil {
+		return err
+	}
+
+	return display.CatchNextTouch()
 }
 
 func screen(on bool) error {

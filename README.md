@@ -37,7 +37,7 @@ lumen apply         # start the panel
 ## Features
 
 - Firefox in kiosk mode as a systemd user service
-- Screen dimming after inactivity, wake up on touch
+- Screen dimming after inactivity, wake up on a touch that does not click anything
 - Backlight brightness and screen on/off
 - Screen resolution and rotation
 - On-screen keyboard can be turned off
@@ -54,4 +54,4 @@ lumen apply         # start the panel
 
 - Go 1.27.5
 - systemd user services
-- swayidle, wlr-randr, wlrctl
+- swayidle, slurp, wlr-randr, wlrctl

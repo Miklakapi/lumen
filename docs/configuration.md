@@ -66,7 +66,7 @@ Program opened by `lumen edit`, default `nano`. It has to be installed.
 | `timeout` | Time without touch before dimming, e.g. `90s` or `5m`. Required. |
 | `brightness` | Brightness while dimmed, default `0`. |
 
-A touch brings back the previous brightness.
+The first touch only brings back the previous brightness, it does not reach the page.
 
 ## reboot
 

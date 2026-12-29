@@ -40,7 +40,7 @@ func Doctor(configPath string) []Check {
 
 	_, err = findFirefox()
 	add("firefox", err)
-	for _, name := range []string{"swayidle", "wlr-randr", "wlrctl"} {
+	for _, name := range []string{"swayidle", "slurp", "wlr-randr", "wlrctl"} {
 		_, err := exec.LookPath(name)
 		add(name, err)
 	}

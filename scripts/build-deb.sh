@@ -30,7 +30,7 @@ Architecture: $arch
 Maintainer: Kacper Miklaszewski <Miklakapi@users.noreply.github.com>
 Section: utils
 Priority: optional
-Depends: firefox | firefox-esr, swayidle, wlr-randr, wlrctl, systemd
+Depends: firefox | firefox-esr, swayidle, slurp, wlr-randr, wlrctl, systemd
 Recommends: bash-completion, nano
 Homepage: https://github.com/Miklakapi/lumen
 Description: Kiosk panel management for Wayland

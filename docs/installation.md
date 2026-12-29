@@ -20,7 +20,7 @@ Or install a downloaded package:
 sudo apt install ./lumen_<version>_arm64.deb
 ```
 
-APT installs Firefox, swayidle, wlr-randr and wlrctl as dependencies.
+APT installs Firefox, swayidle, slurp, wlr-randr and wlrctl as dependencies.
 
 ## First setup
 
