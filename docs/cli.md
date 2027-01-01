@@ -37,7 +37,7 @@ Run commands as the panel user, without `sudo`. Only `edit` needs `sudo`.
 | `validate` | Check the configuration file |
 | `remove` | Delete the files that `apply` created |
 
-`session-start`, `dim` and `restore` are used by the generated files.
+`session-start`, `dim`, `restore` and `guard` are used by the generated files.
 
 ## Flags
 
